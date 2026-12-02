@@ -71,7 +71,8 @@ def test_small_or_picky_gpus_step_down_precision_then_fall_back_to_cpu(tmp_path,
 
 
 def test_gpu_test_runs_in_a_separate_process_and_is_remembered(tmp_path, monkeypatch):
-    # no GPU here: the child process fails, the main process carries on
+    # the child process fails (no such model), the main process carries on
+    monkeypatch.setattr(gpu, "nvidia_gpus", lambda: [])  # part of the cache key; would call nvidia-smi on GPU PCs
     ok, detail = gpu.probe_whisper(str(tmp_path / "no-such-model"), "float16", tmp_path, timeout=300)
     assert not ok and detail
     calls = []
@@ -85,7 +86,7 @@ def test_gpu_test_runs_in_a_separate_process_and_is_remembered(tmp_path, monkeyp
 # ---------- video encoding ----------
 
 @needs_ffmpeg
-def test_encoder_auto_falls_back_to_cpu_without_gpu_and_forced_gpu_encoder_recovers(tmp_path):
+def test_encoder_auto_falls_back_to_cpu_without_gpu_and_forced_gpu_encoder_recovers(tmp_path, monkeypatch):
     from clipper import media
     from clipper.captions import build_ass
     from clipper.config import PROJECT_DIR, StyleConfig
@@ -95,7 +96,9 @@ def test_encoder_auto_falls_back_to_cpu_without_gpu_and_forced_gpu_encoder_recov
 
     media.init()
     render._WORKS.clear()
-    assert render.pick_encoder(RenderConfig()) == "libx264"  # this machine has no GPU encoder that works
+    monkeypatch.setattr(render, "_SAFE", set())
+    monkeypatch.setattr(render, "_try_encode", lambda encoder, safe: False)  # as on a PC without a GPU encoder
+    assert render.pick_encoder(RenderConfig()) == "libx264"
     src = make_video(tmp_path / "src.mp4", duration=6, audio=True)
     work = tmp_path / "work"
     (work / "fonts").mkdir(parents=True)
@@ -107,6 +110,9 @@ def test_encoder_auto_falls_back_to_cpu_without_gpu_and_forced_gpu_encoder_recov
     wav = work / "a.wav"
     media.write_wav(wav, media.decode_audio(src, sr=48000, channels=2, start=1, duration=3), 48000)
     render._WORKS["h264_nvenc"] = True  # pretend the quick test passed, then the real encode fails
+    real_args = render.encoder_args
+    monkeypatch.setattr(render, "encoder_args",
+                        lambda enc, *a: ["-c:v", "no_such_encoder"] if enc == "h264_nvenc" else real_args(enc, *a))
     used = render.render_video(src, 1, 4, layout, work, wav, tmp_path / "out.mp4",
                                RenderConfig(encoder="h264_nvenc", preset="ultrafast"), 30, ass_name="c.ass")
     assert used == "libx264" and media.probe(tmp_path / "out.mp4").width == 1080
