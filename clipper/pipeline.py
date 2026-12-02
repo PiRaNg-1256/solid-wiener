@@ -565,8 +565,9 @@ def _write_post(folder: Path, job: dict, cfg: Config, review: bool) -> None:
         notes.append(job["captions"]["gemini_note"])
     if job["captions"].get("script") == "latin":
         notes.append("Captions: Hindi in English letters.")
-    top = ("NOT RENDERED YET. Fix the words in captions.srt and the hook in hook.txt if needed, then set the row's "
-           "Status to Ready in clips.xlsx (or run: clipper render \"this folder\").") if review else ""
+    top = ("NOT RENDERED YET. Fix the words in captions.srt and the hook in hook.txt if needed, then press 'Save and "
+           "make the video' in the browser app, or set the row's Status to Ready in clips.xlsx (or run: clipper render "
+           "\"this folder\").") if review else ""
     package.write_post(folder, titles, desc, video, job["source_start"], job["source_end"], notes, top_note=top)
 
 

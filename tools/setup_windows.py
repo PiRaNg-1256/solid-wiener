@@ -114,7 +114,7 @@ def main() -> int:
     print("\nSetup finished. Next:")
     print("  1. Optional: paste your free Gemini key into gemini_api_key at the top of config.yaml")
     print("  2. Put some music in assets\\music")
-    print("  3. Double-click menu.cmd, or put video links in clips.xlsx, save and close it, then double-click run.cmd")
+    print("  3. Double-click app.cmd: the browser app opens. (Or use menu.cmd, or clips.xlsx with run.cmd.)")
     print("  The full manual is README.md (it opens nicely on the project's GitHub page).")
     return 0
 

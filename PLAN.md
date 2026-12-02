@@ -30,6 +30,7 @@ Changes from the plan, made while building:
 - **Made-up caption lines are dropped** ("Thanks for watching", subtitle credits, loops), and automatic clips skip a quiet opening.
 - **Effects:** zoom cut on the big moments (gameplay only), word and hook pop, shadow; optional progress bar, watermark and self-made sounds. Effects and Swear words columns in the sheet.
 - **Quality:** 1440p sources for layouts that enlarge (never HDR), accurate scaling with clean-up and adaptive sharpening only where enlarged, better encoder settings with a fallback tier for older GPUs.
+- **Browser app** (`app.cmd`): add videos with the sheet's options, fix captions while the video plays with them as subtitles, make and download the Shorts. Standard library server on 127.0.0.1; the clip folders are its only state.
 - **For friends:** menu.cmd, `clipper update` that updates git copies itself, and README.md rewritten as a full manual with tests that keep it complete.
 - **Typed clip times are followed:** the cut is only nudged by about a second, never stretched to the automatic minimum length.
 - **Text sizes come from the font file's own metrics.** The Hindi-capable font draws much smaller than its size number suggests otherwise.

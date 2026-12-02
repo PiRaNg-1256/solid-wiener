@@ -1,4 +1,4 @@
-"""Command line: clipper make | run | render | menu | peaks | doctor | gemini-test | update."""
+"""Command line: clipper app | make | run | render | menu | peaks | doctor | gemini-test | update."""
 
 from __future__ import annotations
 
@@ -442,6 +442,24 @@ def update(
     raise typer.Exit(0 if ok and code == 0 else 1)
 
 
+@app.command("app", help="Open the browser app: add videos, check captions next to a video preview, make the Shorts.")
+def app_command(
+    port: int = typer.Option(8765, help="Port for the app (the next free one is used if it's taken)"),
+    config: Optional[Path] = typer.Option(None, help="Use a different settings file"),
+) -> None:
+    from . import web
+
+    server = web.serve(config, port)
+    console.print(f"The app is open in your browser: http://127.0.0.1:{server.server_address[1]}/\n"
+                  "Keep this window open while you use it. Close it (or press Ctrl+C) to stop the app.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        console.print("Stopped the app.")
+    finally:
+        server.server_close()
+
+
 def _open(path: Path) -> None:
     """Open a file or folder the way double-clicking would."""
     try:
@@ -462,6 +480,7 @@ MENU = [
     ("5", "Check the setup"),
     ("6", "Update the tool"),
     ("7", "Test the Gemini key"),
+    ("8", "Open the browser app"),
     ("0", "Quit"),
 ]
 
@@ -509,6 +528,8 @@ def menu(config: Optional[Path] = typer.Option(None, help="Use a different setti
                 update_tool()
             elif choice == "7":
                 gemini_test(config=config)
+            elif choice == "8":
+                app_command(port=8765, config=config)
         except typer.Exit:
             pass
         except ClipperError as exc:

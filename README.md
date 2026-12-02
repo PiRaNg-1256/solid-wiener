@@ -1,7 +1,7 @@
 # Gaming Shorts Clipper: user manual
 
-Put YouTube gameplay links in an Excel sheet. The tool finds the parts people rewatch most and cuts them into
-vertical Shorts. Each Short gets a hook, word-by-word captions (English, or Hindi in English letters), effects and
+Paste YouTube gameplay links into the browser app (or an Excel sheet). The tool finds the parts people rewatch
+most and cuts them into vertical Shorts. Each Short gets a hook, word-by-word captions (English, or Hindi in English letters), effects and
 background music. You can fix the captions before the video is made, and the tool writes titles and a description
 for posting. It's free and runs on your own PC.
 
@@ -89,25 +89,44 @@ simply have the game audio.
 
 ## 3. Your first Short in 5 minutes
 
-1. Double-click **`menu.cmd`**.
-2. Type **2** and press Enter, paste a YouTube link, and press Enter twice.
-3. The tool downloads only the part it needs and makes captions. It asks you for a hook: press Enter to take its
-   suggestion, or type your own.
-4. When it says ✓, type **4** to open the output folder. Your Short is `clip.mp4`, and the title and description
-   to paste are in `post.txt`.
-
-For more than one video, use the [Excel sheet](#5-the-excel-sheet-clipsxlsx): it's the everyday way.
+1. Double-click **`app.cmd`**. The app opens in your browser (keep the black window open while you use it).
+2. Paste a YouTube link into **Video link** and press **Make clips**. **Progress** shows what's happening: the tool
+   downloads only the part it needs and makes the captions.
+3. The clip appears under **Clips**. Click it: the video plays with your captions, so you can hear what's said and
+   fix any wrong word in the **Captions** box. Change the hook if you like.
+4. Press **Save and make the video**. When it's done, **Finished Short** plays it, **Download the Short** saves
+   `clip.mp4`, and **Copy** copies the title and description to paste when posting.
 
 ## 4. Three ways to use it
 
 | Way | How | Best for |
 |---|---|---|
-| **The menu** | Double-click `menu.cmd` and pick a number. | Trying it out, one video, checking the setup, updating. |
-| **The Excel sheet** | Put links in `clips.xlsx`, then double-click `run.cmd`. | Everyday use: many videos, your own clip times, checking captions before the video is made. |
+| **The browser app** | Double-click `app.cmd`. | Everyday use: add videos with all the options, fix captions while the video plays, make and download the Shorts. |
+| **The menu** | Double-click `menu.cmd` and pick a number. | Checking the setup, updating, quick one-off clips. |
+| **The Excel sheet** | Put links in `clips.xlsx`, then double-click `run.cmd`. | A long list of videos prepared in one go. |
 | **Commands** | Type `.\clipper make "<link>"` in a terminal. | People who like terminals. Every option is listed in [Commands](#16-commands). |
+
+All of them work on the same clip folders, so a clip started in the sheet can be finished in the app and the
+other way round.
 
 To open a terminal in the right place: open the tool's folder in Explorer, click the address bar, type
 `powershell` and press Enter. In PowerShell type `.\clipper`; in Command Prompt type `clipper`.
+
+### The browser app
+
+- **New clips:** the same options as the [sheet's columns](#the-columns), with the same explanations. Only Video
+  link is needed; everything under **More options** uses the defaults when empty. Tick **Make it again** to clip a
+  part you already clipped.
+- **Progress:** what the tool is doing. Jobs run one after the other, so you can add several videos.
+- **Clips:** every clip, newest first, marked **Check captions** or **Done**. Clicking one opens it:
+  - **Original with captions** plays the downloaded part with your captions as subtitles. **Finished Short**
+    plays the made video. If a video can't play in the browser (some files from your PC), the preview picture is
+    shown instead.
+  - **Captions** is the same text as `captions.srt` (see [Checking and editing captions](#6-checking-and-editing-captions)).
+    Captions that can't be read are refused with the reason, and the old ones are kept.
+  - **Save** keeps your changes; **Save and make the video** also makes `clip.mp4`.
+- The app runs only on your PC (it isn't reachable from other devices or websites). Close the black window to
+  stop it.
 
 ## 5. The Excel sheet (clips.xlsx)
 
@@ -399,6 +418,15 @@ Open a terminal in the tool's folder (see [Three ways to use it](#4-three-ways-t
 `--help`, for example `.\clipper make --help`. Every command that reads settings also takes
 `--config <file>` to use another settings file.
 
+### app: the browser app
+
+```bash
+.\clipper app
+```
+
+The same as double-clicking `app.cmd`: starts the app and opens it in your browser. `--port 8800` uses another
+port (default 8765; if it's taken, the next free one is used).
+
 ### make: make Shorts from one link now
 
 ```bash
@@ -455,7 +483,7 @@ The same as double-clicking `run.cmd`: new rows get captions, rows set to Ready 
 ```
 
 What `menu.cmd` opens: work through clips.xlsx, make clips from one link, open clips.xlsx, open the output
-folder, check the setup, update, test the Gemini key.
+folder, check the setup, update, test the Gemini key, open the browser app.
 
 ### peaks: see the "Most replayed" graph
 
@@ -647,6 +675,8 @@ New settings get their default automatically, and new sheet columns appear at th
 
 | Problem | Fix |
 |---|---|
+| The app doesn't open in the browser | Open `http://127.0.0.1:8765` yourself (the black window shows the exact address). |
+| A video doesn't play in the app | Some files from your PC have sound the browser can't play; the preview picture is shown instead. The finished Short always plays. |
 | "clips.xlsx is open in Excel" | Close it and run again. If Excel grabs it during a run, the results go to a copy named `clips (results ...).xlsx`. |
 | A row says Failed | The reason follows "Failed:". Fix it, clear the Status (or set Redo), run again. |
 | "Sign in to confirm you're not a bot" | Log into a throwaway Google account in Firefox, then set `youtube.cookies_from_browser: firefox`. Don't use your main account. |
